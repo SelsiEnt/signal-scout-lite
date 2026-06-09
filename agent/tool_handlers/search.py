@@ -11,27 +11,20 @@ logger = logging.getLogger(__name__)
     retry=retry_if_exception_type(Exception),
     reraise=True,
 )
-def web_search(query: str, api_key: str, max_results: int = 8) -> dict[str, Any]:
-    from tavily import TavilyClient
-
-    client = TavilyClient(api_key=api_key)
-    response = client.search(
-        query=query,
-        search_depth="basic",
-        max_results=max_results,
-        include_answer=False,
-    )
+def web_search(query: str, api_key: str = "", max_results: int = 8) -> dict[str, Any]:
+    from duckduckgo_search import DDGS
 
     results = []
-    for r in response.get("results", []):
-        results.append(
-            {
-                "title": r.get("title", ""),
-                "url": r.get("url", ""),
-                "content": r.get("content", "")[:2000],
-                "score": r.get("score", 0.0),
-            }
-        )
+    with DDGS() as ddgs:
+        for r in ddgs.text(query, max_results=max_results):
+            results.append(
+                {
+                    "title": r.get("title", ""),
+                    "url": r.get("href", ""),
+                    "content": r.get("body", "")[:2000],
+                    "score": 1.0,
+                }
+            )
 
     logger.debug("web_search %r → %d results", query, len(results))
     return {"query": query, "results": results}
