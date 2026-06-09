@@ -115,7 +115,9 @@ def dispatch(tool_name: str, tool_input: dict[str, Any]) -> Any:
         all_bookstores = state.get_all_bookstores()
         return sheets.write_to_sheet(
             sheet_id=config.google_sheet_id,
-            credentials_path=config.gcp_service_account_path,
+            client_id=config.google_client_id,
+            client_secret=config.google_client_secret,
+            token_path=config.google_token_path,
             bookstores=all_bookstores,
         )
 
